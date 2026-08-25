@@ -22,6 +22,7 @@ This script uses rsync to copy dotfiles from the repository to the home director
 - `.config/nvim/` - Neovim configuration using LazyVim framework
 - `.gitconfig` - Git configuration
 - `.macos` - macOS system preferences script
+- `.config/mise/config.toml` - global mise tools plus system packages (brew formulae/casks/taps) under `[bootstrap.packages]`, installed via `mise bootstrap packages apply`
 
 ## Neovim Configuration Structure
 

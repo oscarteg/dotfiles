@@ -326,3 +326,15 @@ neoconf.json
 
 # fish universal-variable store (runtime state, may contain secrets)
 .config/fish/fish_variables
+
+# Superpowers agent specs/plans — never commit
+**/docs/superpowers/
+**/.superpowers/
+
+# Skills synced/installed by tools (Claude sync, vendored third-party skills)
+.agents/skills/synced/
+.agents/skills/archify/
+
+# herdr runtime state (~/.config/herdr is symlinked here)
+.config/herdr/*
+!.config/herdr/config.toml

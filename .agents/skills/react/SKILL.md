@@ -1,6 +1,6 @@
 ---
 name: react
-description: Use when writing, reviewing, or refactoring React components. Enforces declarative, state-flow-first React — model UI as a function of state, derive instead of sync, and reach for imperative escapes (useRef, useEffect, manual DOM) only as a last resort. Self-improving: when Oscar diverges from what this skill produced, it asks whether to codify the divergence as a rule.
+description: "Use when writing, reviewing, or refactoring React components. Enforces declarative, state-flow-first React — model UI as a function of state, derive instead of sync, and reach for imperative escapes (useRef, useEffect, manual DOM) only as a last resort. Self-improving: when Oscar diverges from what this skill produced, it asks whether to codify the divergence as a rule."
 ---
 
 # React

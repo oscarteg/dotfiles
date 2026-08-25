@@ -1,0 +1,200 @@
+[tools]
+gleam = "latest"
+go = "latest"
+node = "lts"
+pnpm = "latest"
+rust = "latest"
+zig = "latest"
+
+# Third-party Homebrew taps used by the packages below.
+[bootstrap.brew.taps]
+"agavra/tap" = "https://github.com/agavra/homebrew-tap.git"
+"anomalyco/tap" = "https://github.com/anomalyco/homebrew-tap.git"
+"fluxcd/tap" = "https://github.com/fluxcd/homebrew-tap.git"
+"ianjwhite99/tap" = "https://github.com/ianjwhite99/homebrew-tap.git"
+"jetbrains/utils" = "https://github.com/jetbrains/homebrew-utils.git"
+"nikitabobko/tap" = "https://github.com/nikitabobko/homebrew-tap.git"
+"steipete/tap" = "https://github.com/steipete/homebrew-tap.git"
+"supabase/tap" = "https://github.com/supabase/homebrew-tap.git"
+"weaveworks/tap" = "https://github.com/weaveworks/homebrew-tap.git"
+
+# System packages, installed with `mise bootstrap packages apply`.
+[bootstrap.packages]
+# Shell & terminal
+"brew:fish" = "latest"
+"brew:tmux" = "latest"
+"brew:tmux-sessionizer" = "latest"
+"brew:zellij" = "latest"
+"brew:herdr" = "latest"
+"brew:fastfetch" = "latest"
+"brew:direnv" = "latest"
+"brew:zoxide" = "latest"
+"brew:fzf" = "latest"
+
+# CLI utilities
+"brew:bat" = "latest"
+"brew:eza" = "latest"
+"brew:fd" = "latest"
+"brew:ripgrep" = "latest"
+"brew:ast-grep" = "latest"
+"brew:dust" = "latest"
+"brew:tree" = "latest"
+"brew:tokei" = "latest"
+"brew:glow" = "latest"
+"brew:parallel" = "latest"
+"brew:pwgen" = "latest"
+"brew:age" = "latest"
+"brew:sops" = "latest"
+"brew:kondo" = "latest"
+"brew:mole" = "latest"
+"brew:ddrescue" = "latest"
+"brew:ctop" = "latest"
+"brew:pandoc" = "latest"
+"brew:ffmpeg" = "latest"
+"brew:yt-dlp" = "latest"
+"brew:irssi" = "latest"
+"brew:mas" = "latest"
+
+# Git & editors
+"brew:git" = "latest"
+"brew:git-delta" = "latest"
+"brew:gh" = "latest"
+"brew:jj" = "latest"
+"brew:lazygit" = "latest"
+"brew:neovim" = "latest"
+"brew:tree-sitter-cli" = "latest"
+"brew:luarocks" = "latest"
+"brew:agavra/tap/tuicr" = "latest"
+
+# Network & HTTP
+"brew:httpie" = "latest"
+"brew:xh" = "latest"
+"brew:wget" = "latest"
+"brew:nmap" = "latest"
+"brew:nginx" = "latest"
+"brew:cloudflared" = "latest"
+
+# Languages & build tools
+"brew:bun" = "latest"
+"brew:uv" = "latest"
+"brew:elm" = "latest"
+"brew:odin" = "latest"
+"brew:swi-prolog" = "latest"
+"brew:cmake" = "latest"
+"brew:gradle" = "latest"
+"brew:nasm" = "latest"
+"brew:x86_64-elf-gcc" = "latest"
+"brew:qemu" = "latest"
+"brew:cocoapods" = "latest"
+"brew:xcodegen" = "latest"
+"brew:hugo" = "latest"
+"brew:jetbrains/utils/kotlin-lsp" = "latest"
+
+# Cloud & Kubernetes
+"brew:awscli" = "latest"
+"brew:railway" = "latest"
+"brew:supabase/tap/supabase" = "latest"
+"brew:kubernetes-cli" = "latest"
+"brew:kubectx" = "latest"
+"brew:k9s" = "latest"
+"brew:helm" = "latest"
+"brew:kustomize" = "latest"
+"brew:kubeseal" = "latest"
+"brew:kompose" = "latest"
+"brew:minikube" = "latest"
+"brew:argocd" = "latest"
+"brew:linkerd" = "latest"
+"brew:fluxcd/tap/flux" = "latest"
+"brew:weaveworks/tap/gitops" = "latest"
+
+# AI agents
+"brew:anomalyco/tap/opencode" = "latest"
+"brew:ianjwhite99/tap/opencode-with-claude" = "latest"
+"brew:block-goose-cli" = "latest"
+
+# Casks: dev
+"brew-cask:ghostty" = "latest"
+"brew-cask:visual-studio-code" = "latest"
+"brew-cask:jetbrains-toolbox" = "latest"
+"brew-cask:orbstack" = "latest"
+"brew-cask:tableplus" = "latest"
+"brew-cask:dbngin" = "latest"
+"brew-cask:yaak" = "latest"
+"brew-cask:ngrok" = "latest"
+"brew-cask:gcc-arm-embedded" = "latest"
+"brew-cask:1password-cli" = "latest"
+"brew-cask:gpg-suite" = "latest"
+
+# Casks: AI
+"brew-cask:claude" = "latest"
+"brew-cask:chatgpt" = "latest"
+"brew-cask:codex" = "latest"
+"brew-cask:steipete/tap/codexbar" = "latest"
+"brew-cask:meetily" = "latest"
+"brew-cask:voiceink" = "latest"
+
+# Casks: window management & system
+"brew-cask:nikitabobko/tap/aerospace" = "latest"
+"brew-cask:karabiner-elements" = "latest"
+"brew-cask:raycast" = "latest"
+"brew-cask:cleanshot" = "latest"
+"brew-cask:keycastr" = "latest"
+"brew-cask:aldente" = "latest"
+"brew-cask:appcleaner" = "latest"
+"brew-cask:daisydisk" = "latest"
+"brew-cask:setapp" = "latest"
+"brew-cask:whatcable" = "latest"
+"brew-cask:openlogi" = "latest"
+"brew-cask:wacom-tablet" = "latest"
+
+# Casks: security & network
+"brew-cask:1password" = "latest"
+"brew-cask:tailscale-app" = "latest"
+"brew-cask:protonvpn" = "latest"
+"brew-cask:wifiman" = "latest"
+"brew-cask:teamviewer" = "latest"
+
+# Casks: browsers
+"brew-cask:zen" = "latest"
+"brew-cask:brave-browser" = "latest"
+"brew-cask:google-chrome" = "latest"
+"brew-cask:firefox@developer-edition" = "latest"
+
+# Casks: communication
+"brew-cask:slack" = "latest"
+"brew-cask:discord" = "latest"
+"brew-cask:telegram" = "latest"
+"brew-cask:whatsapp" = "latest"
+"brew-cask:proton-mail" = "latest"
+
+# Casks: productivity & docs
+"brew-cask:obsidian" = "latest"
+"brew-cask:linear" = "latest"
+"brew-cask:anki" = "latest"
+"brew-cask:libreoffice" = "latest"
+"brew-cask:macdown-3000" = "latest"
+"brew-cask:textual" = "latest"
+"brew-cask:proton-drive" = "latest"
+"brew-cask:figma" = "latest"
+"brew-cask:affinity" = "latest"
+
+# Casks: media & misc
+"brew-cask:spotify" = "latest"
+"brew-cask:vlc" = "latest"
+"brew-cask:calibre" = "latest"
+"brew-cask:transmission" = "latest"
+"brew-cask:steam" = "latest"
+"brew-cask:imazing" = "latest"
+
+# Mac App Store (needs App Store sign-in; mas uses numeric IDs, no version pins)
+"mas:497799835" = "latest" # Xcode
+"mas:904280696" = "latest" # Things 3
+"mas:1091189122" = "latest" # Bear
+"mas:1055511498" = "latest" # Day One
+"mas:1452453066" = "latest" # Hidden Bar
+"mas:1507246666" = "latest" # Presentify
+"mas:510620098" = "latest" # MediaInfo
+"mas:1447043133" = "latest" # Cursor Pro
+"mas:1474276998" = "latest" # HP
+"mas:1569813296" = "latest" # 1Password for Safari
+"mas:1622835804" = "latest" # Kagi for Safari

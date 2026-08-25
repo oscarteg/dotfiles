@@ -208,6 +208,13 @@ DPG/
   reference material. Not specs. The routing table and PARA layout above still
   apply to those.
 
+## LLM wiki
+
+- Anything meant for the LLM wiki (`personal/Journal of Everything/3-resources/wiki`)
+  — ingesting/consuming screenshots, links, articles or text, querying it, linting
+  it — **load the `llm-wiki` skill first**, from any working directory. The wiki
+  schema itself lives in the vault's `AGENTS.md`.
+
 ## Writing tone of voice
 
 When writing into my Obsidian vaults, match my natural writing style:

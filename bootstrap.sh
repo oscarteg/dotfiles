@@ -102,6 +102,26 @@ function install_oh_my_fish() {
 	curl -fsSL https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/master/bin/install | fish
 }
 
+function install_mise_packages() {
+	if ! command -v mise >/dev/null 2>&1; then
+		echo "Installing mise"
+		curl -fsSL https://mise.run | sh
+		export PATH="$HOME/.local/bin:$PATH"
+	fi
+
+	# Global tools from [tools] in ~/.config/mise/config.toml (symlinked above)
+	mise install
+
+	read -p "Install system packages with mise bootstrap? (y/n) " -n 1
+	echo ""
+	if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+		return
+	fi
+
+	# Packages are declared in .config/mise/config.toml under [bootstrap.packages]
+	mise bootstrap packages apply
+}
+
 function doIt() {
 	local dotfiles_dir=$(pwd)
 	local skip_files=(".git" ".DS_Store" ".config" ".ssh")
@@ -151,10 +171,10 @@ function doIt() {
 	# Handle .config/opencode files (AGENTS.md)
 	symlink_directory_contents ".config/opencode" "$HOME/.config/opencode" "$dotfiles_dir" "true"
 
-	# Handle .config/herdr files (config.toml only). herdr's dir also holds
-	# runtime state (logs, sockets, session, installed plugins), so link the
-	# individual config file rather than the whole directory.
-	symlink_directory_contents ".config/herdr" "$HOME/.config/herdr" "$dotfiles_dir" "true"
+	# .config/herdr is linked as a whole directory by the .config loop above;
+	# its runtime state (logs, sockets, sessions) is gitignored. Don't also link
+	# its files: through the dir symlink that would replace repo files with
+	# self-referencing symlinks.
 
 	# Shared agent skills: one source dir (.agents/skills) linked into both the
 	# general ~/.agents location and ~/.claude so Claude Code picks them up.
@@ -172,6 +192,8 @@ function doIt() {
 	done
 
 	install_oh_my_fish
+
+	install_mise_packages
 }
 
 if [ "$1" == "--force" -o "$1" == "-f" ]; then

@@ -9,6 +9,10 @@ set -gx FZF_DEFAULT_COMMAND "$RG_PREFIX '$INITIAL_QUERY'" \
 # User scripts
 fish_add_path $HOME/.local/bin
 
+function omo --wraps $HOME/.local/bin/omo
+    env NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem $HOME/.local/bin/omo $argv
+end
+
 # Ruby
 fish_add_path /opt/homebrew/opt/ruby/bin
 
@@ -78,7 +82,7 @@ direnv hook fish | source
 fish_add_path $HOME/.mix/escripts
 
 # Devbox
-SHELL=(command -s fish) devbox global shellenv | source  # devbox formats for $SHELL, which is zsh on macOS
+# SHELL=(command -s fish) devbox global shellenv | source  # devbox formats for $SHELL, which is zsh on macOS
 
 # BEGIN opam configuration
 # This is useful if you're using opam as it adds:
@@ -105,3 +109,6 @@ end
 
 # jj VSC
 jj util completion fish | source
+
+# Mise 
+~/.local/bin/mise activate fish | source
