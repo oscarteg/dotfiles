@@ -191,10 +191,7 @@ alt-ctrl-shift-semicolon = 'mode service'
 [mode.service.binding]
 esc = ['reload-config', 'mode main']
 r = ['flatten-workspace-tree', 'mode main'] # reset layout
-f = [
-  'layout floating tiling',
-  'mode main',
-] # Toggle between floating and tiling layout
+f = ['layout floating tiling', 'mode main'] # Toggle between floating and tiling layout
 backspace = ['close-all-windows-but-current', 'mode main']
 
 # sticky is not yet supported https://github.com/nikitabobko/AeroSpace/issues/2
@@ -215,33 +212,33 @@ alt-ctrl-shift-f = 'fullscreen'
 # See: https://nikitabobko.github.io/AeroSpace/commands#floating
 alt-ctrl-f = 'layout floating tiling'
 
-[[on-window-detected]]
-if.app-id = "ru.keepcoder.Telegram"
-run = ['move-node-to-workspace A']
-
-[[on-window-detected]]
-if.app-id = "net.whatsapp.WhatsApp"
-run = ['move-node-to-workspace A']
-
-[[on-window-detected]]
-if.app-id = "com.apple.MobileSMS"
-run = ['move-node-to-workspace A']
-
-[[on-window-detected]]
-if.app-id = "com.spotify.client"
-run = ["move-node-to-workspace A"]
-
-[[on-window-detected]]
-if.app-id = "com.bloombuilt.dayone-mac"
-run = ['move-node-to-workspace A']
-
-[[on-window-detected]]
-if.app-id = "com.culturedcode.ThingsMac"
-run = ["move-node-to-workspace A"]
-
-[[on-window-detected]]
-if.app-id = "com.hnc.Discord"
-run = ['move-node-to-workspace A']
+# [[on-window-detected]]
+# if.app-id = "ru.keepcoder.Telegram"
+# run = ['move-node-to-workspace A']
+#
+# [[on-window-detected]]
+# if.app-id = "net.whatsapp.WhatsApp"
+# run = ['move-node-to-workspace A']
+#
+# [[on-window-detected]]
+# if.app-id = "com.apple.MobileSMS"
+# run = ['move-node-to-workspace A']
+#
+# [[on-window-detected]]
+# if.app-id = "com.spotify.client"
+# run = ["move-node-to-workspace A"]
+#
+# [[on-window-detected]]
+# if.app-id = "com.bloombuilt.dayone-mac"
+# run = ['move-node-to-workspace A']
+#
+# [[on-window-detected]]
+# if.app-id = "com.culturedcode.ThingsMac"
+# run = ["move-node-to-workspace A"]
+#
+# [[on-window-detected]]
+# if.app-id = "com.hnc.Discord"
+# run = ['move-node-to-workspace A']
 
 [[on-window-detected]]
 if.app-id = "com.tinyspeck.slackmacgap"
@@ -256,9 +253,9 @@ run = ['layout floating']
 if.app-id = 'com.apple.FaceTime'
 run = ['layout floating']
 
-[[on-window-detected]]
-if.window-title-regex-substring = 'workflowy'
-run = ['layout floating']
+# [[on-window-detected]]
+# if.window-title-regex-substring = 'workflowy'
+# run = ['layout floating']
 
 [[on-window-detected]]
 if.app-name-regex-substring = "iina"
@@ -270,46 +267,44 @@ if.window-title-regex-substring = 'Picture-in-Picture'
 run = ['layout floating']
 
 #  Obsidian
-[[on-window-detected]]
-if.app-id = 'md.obsidian'
-if.window-title-regex-substring = '.*Journal*'
-run = ['move-node-to-workspace A']
-
-[[on-window-detected]]
-if.app-id = 'md.obsidian'
-if.window-title-regex-substring = '.*Createch*'
-run = ['move-node-to-workspace B']
-
-[[on-window-detected]]
-if.app-id = 'md.obsidian'
-if.window-title-regex-substring = '.*DPG.*'
-run = ['move-node-to-workspace C']
-
-[[on-window-detected]]
-if.app-id = 'md.obsidian'
-if.window-title-regex-substring = '.*Pixcelium.*'
-run = ['move-node-to-workspace D']
+# [[on-window-detected]]
+# if.app-id = 'md.obsidian'
+# if.window-title-regex-substring = '.*Journal*'
+# run = ['move-node-to-workspace A']
+#
+# [[on-window-detected]]
+# if.app-id = 'md.obsidian'
+# if.window-title-regex-substring = '.*Createch*'
+# run = ['move-node-to-workspace B']
+#
+# [[on-window-detected]]
+# if.app-id = 'md.obsidian'
+# if.window-title-regex-substring = '.*DPG.*'
+# run = ['move-node-to-workspace C']
+#
+# [[on-window-detected]]
+# if.app-id = 'md.obsidian'
+# if.window-title-regex-substring = '.*Pixcelium.*'
+# run = ['move-node-to-workspace D']
 
 
 # Ghostty
 
+# [[on-window-detected]]
+# if.app-id = 'com.mitchellh.ghostty'
+# if.window-title-regex-substring = '.*personal*'
+# run = ['move-node-to-workspace B']
+#
+# [[on-window-detected]]
+# if.app-id = 'com.mitchellh.ghostty'
+# if.window-title-regex-substring = '.*dpg*'
+# run = ['move-node-to-workspace C']
+#
+# [[on-window-detected]]
+# if.app-id = 'com.mitchellh.ghostty'
+# if.window-title-regex-substring = '.*pixcelium*'
+# run = ['move-node-to-workspace D']
+#
 [[on-window-detected]]
-if.app-id = 'com.mitchellh.ghostty'
-if.window-title-regex-substring = '.*personal*'
-run = ['move-node-to-workspace B']
-
-[[on-window-detected]]
-if.app-id = 'com.mitchellh.ghostty'
-if.window-title-regex-substring = '.*dpg*'
-run = ['move-node-to-workspace C']
-
-[[on-window-detected]]
-if.app-id = 'com.mitchellh.ghostty'
-if.window-title-regex-substring = '.*pixcelium*'
-run = ['move-node-to-workspace D']
-
-[[on-window-detected]]
-if.app-id="com.mitchellh.ghostty"
-run= [
-  "layout tiling",
-]
+if.app-id = "com.mitchellh.ghostty"
+run = ["layout tiling"]
