@@ -1,6 +1,7 @@
 ---
 name: writing-linear-spec
-description: Use when starting a feature or non-trivial change in a ~/Developer/Personal repo — turning a rough idea into a spec. Brainstorms the design, then writes the full spec into a Linear issue (the issue IS the spec). Nothing is written to the repo or the Obsidian vault.
+description: 'Only when the user explicitly asks for a Linear spec (e.g. "/writing-linear-spec" or "write a Linear spec for this"). Never infer it from the repo or assume Linear is in use. Turns a rough idea into a spec: brainstorms the design, then writes the full spec into a Linear issue (the issue IS the spec). Nothing is written to the repo or the Obsidian vault.'
+disable-model-invocation: true
 ---
 
 # Writing a Linear spec

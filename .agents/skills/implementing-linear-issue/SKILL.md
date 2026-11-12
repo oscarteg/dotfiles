@@ -1,6 +1,7 @@
 ---
 name: implementing-linear-issue
-description: Use when asked to build, implement, ship, or fix a Linear issue (e.g. "build CRT-123", "fix CRT-160", "pick up the Renovate story"). Reads the issue from Linear, specs it first if thin, then implements it end-to-end (TDD or debugging) and opens a PR. Built on top of superpowers.
+description: Only when the user explicitly names a Linear issue (e.g. "build CRT-123", a Linear URL) or invokes /implementing-linear-issue. Never infer it from the repo or assume Linear is in use. Reads the issue from Linear, specs it first if thin, then implements it end-to-end (TDD or debugging) and opens a PR. Built on top of superpowers.
+disable-model-invocation: true
 ---
 
 # Implementing a Linear issue
