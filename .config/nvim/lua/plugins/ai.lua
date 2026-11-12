@@ -39,13 +39,20 @@ return {
       default_global_keymaps = false,
       providers = {
         "anthropic",
+        "openai",
       },
     },
     keys = {
       {
-        "<leader>go",
+        "<leader>goo",
         "<cmd>Goose<cr>",
         desc = "Goose AI Assistant",
+      },
+
+      {
+        "<leader>gof",
+        "<cmd>GooseToggleFocus<cr>",
+        desc = "Goose AI Assistant Focus",
       },
     },
     dependencies = {
