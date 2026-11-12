@@ -177,6 +177,7 @@ zig = "latest"
 "brew-cask:proton-drive" = "latest"
 "brew-cask:figma" = "latest"
 "brew-cask:affinity" = "latest"
+"brew-cask:vorssaint" = "latest"
 
 # Casks: media & misc
 "brew-cask:spotify" = "latest"
