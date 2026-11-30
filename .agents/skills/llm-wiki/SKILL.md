@@ -45,6 +45,7 @@ URLs and pasted text follow the same rule: preserve the source in `<slug>-raw.md
 - Copy diagrams, charts, screenshots, and other images that carry source information by default. An explicit content-only request overrides this default. Skip decorative images, logos, ads, and duplicates; keep personal/transactional material out of the wiki.
 - Store original image files under `$VAULT/_attachments/` with descriptive, source-prefixed names. Reuse an existing identical attachment instead of copying it again. Keep source files untouched. For PDFs, preserve useful figures or selected page images, not every page or the whole PDF.
 - Embed each selected image in its raw source note using a relative Markdown image path with descriptive alt text. Record its origin URL or source filename and page, caption, and source order. Markdown paths keep attachments outside the sub-wiki's wikilink graph.
+- Also embed useful public diagrams in the source summary with attribution and evidence limits. The public reader excludes raw notes; it publishes only PNG, JPEG, or WebP attachments explicitly embedded by approved pages. Treat that summary embed as publication of the image and review it for private content.
 - Transcribe meaningful labels and describe relationships, axes, legends, and uncertainties. A saved diagram without an explanation is not complete ingestion.
 - Verify each local embed resolves and open the saved image to check readability and correspondence to the source. Report inaccessible or omitted images rather than claiming they were preserved.
 
@@ -69,6 +70,7 @@ Reports broken `[[wikilinks]]`, cross-sub-wiki links, pages missing from `index.
 - Review the exact ingestion diff for secrets and private material. Include only its source notes, concept edits, catalogs, logs, and copied attachments. Stage explicit paths, never the whole vault; preserve unrelated staged and unstaged work. If the same file has unrelated edits, isolate the ingestion hunks.
 - Fetch `origin/main`, incorporate upstream changes without rewriting published history, and rerun affected checks if the content changes. Commit with the repository's conventional message format, push `main`, and verify the remote commit matches. If credentials or a conflict block publication, report the exact blocker without claiming success.
 - A wiki push triggers the website rebuild. Observe the triggered workflow and Pages deployment where access permits; distinguish an accepted build request from a successful deployment. Report the commit and any pending or failed deployment.
+- When publishing images, open the live source summary and verify the image actually loads at desktop and mobile widths; a saved local attachment alone does not prove publication.
 
 ## Common mistakes
 
