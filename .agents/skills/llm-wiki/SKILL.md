@@ -14,7 +14,7 @@ WIKI  = $VAULT/3-resources/wiki
 
 ## Before anything
 
-1. Read `$VAULT/AGENTS.md` — sections **LLM Wiki workflow** and **Versiebeheer en veiligheid** (Proton Drive, no git, deleting = permanent).
+1. Read `$VAULT/AGENTS.md` — sections **LLM Wiki workflow** and **Versiebeheer en veiligheid** (Proton Drive, scoped Git snapshots, deletion safety).
 2. Read `$WIKI/index.md` to see which sub-wikis exist.
 3. For an existing target sub-wiki: read its `index.md`, `log.md` and one page + one source as style reference before writing.
 
@@ -25,6 +25,7 @@ Write nothing in the vault until Oscar approves a proposal containing:
 - key takeaways per source cluster
 - target sub-wiki per cluster (existing, or **new** — new sub-wikis always need his OK)
 - pages to create and pages to touch (never a blind "update the wiki")
+- useful images to preserve under `_attachments/`, unless Oscar requests content only
 - what is dropped and why
 
 ## Non-text sources (screenshots, photos, image PDFs)
@@ -35,9 +36,17 @@ Write nothing in the vault until Oscar approves a proposal containing:
    - *wiki* — knowledge worth compiling
    - *personal/transactional* — bookings, payments, chats, dashboards, calls → never into the wiki
    - *unclear* — no text or caption-only → move to `<source folder>/onduidelijk/` (never delete)
-4. **Raw layer = the transcript.** One source per post/carousel: `sources/<slug>-raw.md` (verbatim) + `sources/<slug>.md` (summary). No images into the vault unless Oscar asks.
+4. **Raw layer = the transcript plus useful images.** One source per post/carousel: `sources/<slug>-raw.md` + `sources/<slug>.md` (summary). Preserve informative images using the rules below; image copies supplement text and diagram analysis rather than replacing them.
 
-URLs and pasted text follow the same rule: store the raw text as `<slug>-raw.md` — links rot and the vault has no history.
+URLs and pasted text follow the same rule: preserve the source in `<slug>-raw.md` within applicable reproduction limits — links rot.
+
+## Preserve useful images
+
+- Copy diagrams, charts, screenshots, and other images that carry source information by default. An explicit content-only request overrides this default. Skip decorative images, logos, ads, and duplicates; keep personal/transactional material out of the wiki.
+- Store original image files under `$VAULT/_attachments/` with descriptive, source-prefixed names. Reuse an existing identical attachment instead of copying it again. Keep source files untouched. For PDFs, preserve useful figures or selected page images, not every page or the whole PDF.
+- Embed each selected image in its raw source note using a relative Markdown image path with descriptive alt text. Record its origin URL or source filename and page, caption, and source order. Markdown paths keep attachments outside the sub-wiki's wikilink graph.
+- Transcribe meaningful labels and describe relationships, axes, legends, and uncertainties. A saved diagram without an explanation is not complete ingestion.
+- Verify each local embed resolves and open the saved image to check readability and correspondence to the source. Report inaccessible or omitted images rather than claiming they were preserved.
 
 ## Batch ingest across several sub-wikis
 
@@ -51,6 +60,15 @@ python3 ~/.agents/skills/llm-wiki/check_wiki.py spanish    # one
 ```
 
 Reports broken `[[wikilinks]]`, cross-sub-wiki links, pages missing from `index.md`, orphans, missing frontmatter, and page/source counts vs the master index. Fix everything it flags.
+
+## Log and publish an approved ingestion
+
+- Append to both the affected sub-wiki's `log.md` and `$WIKI/log.md`. For a URL source, record the consumption date, title, submitted URL, canonical URL if different, and source capture/summary references. Keep historical log entries intact.
+- Commit and push the validated ingestion by default. Approval of the ingestion includes this publication step; an explicit local-only or no-push request overrides it.
+- Read the Git skill, check whether the vault uses `.jj`, and inspect the branch, remote, working tree, and existing staged changes. The destination is only `main` on `oscarteg/journal-of-everything`. Never publish `archive/pre-github`, all branches, or a mirror.
+- Review the exact ingestion diff for secrets and private material. Include only its source notes, concept edits, catalogs, logs, and copied attachments. Stage explicit paths, never the whole vault; preserve unrelated staged and unstaged work. If the same file has unrelated edits, isolate the ingestion hunks.
+- Fetch `origin/main`, incorporate upstream changes without rewriting published history, and rerun affected checks if the content changes. Commit with the repository's conventional message format, push `main`, and verify the remote commit matches. If credentials or a conflict block publication, report the exact blocker without claiming success.
+- A wiki push triggers the website rebuild. Observe the triggered workflow and Pages deployment where access permits; distinguish an accepted build request from a successful deployment. Report the commit and any pending or failed deployment.
 
 ## Common mistakes
 
