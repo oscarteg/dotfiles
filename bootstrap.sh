@@ -87,6 +87,26 @@ function symlink_directory_contents() {
 	fi
 }
 
+function install_agent_instructions() {
+	local dotfiles_dir="$1"
+	local source="$dotfiles_dir/.config/agents/AGENTS.md"
+	local target backup
+
+	for target in "$HOME/.config/opencode/AGENTS.md" "${CODEX_HOME:-$HOME/.codex}/AGENTS.md" "$HOME/.claude/CLAUDE.md"; do
+		mkdir -p "$(dirname "$target")" || return 1
+		if [[ -L "$target" && "$target" -ef "$source" ]]; then
+			continue
+		fi
+		if [[ -e "$target" || -L "$target" ]]; then
+			backup=$(mktemp -d "$target.backup.XXXXXX") || return 1
+			echo "Backing up existing instructions: $target -> $backup/$(basename "$target")"
+			mv "$target" "$backup/" || return 1
+		fi
+		echo "Creating symlink: $target -> $source"
+		ln -s "$source" "$target" || return 1
+	done
+}
+
 function install_oh_my_fish() {
 	if ! command -v fish >/dev/null 2>&1; then
 		echo "fish not found, skipping Oh My Fish install"
@@ -168,8 +188,10 @@ function doIt() {
 	# Skills now live in .agents/skills and are symlinked separately below.
 	symlink_directory_contents ".config/opencode" "$HOME/.config/opencode" "$dotfiles_dir" "false" "skills"
 
-	# Handle .config/opencode files (AGENTS.md)
+	# Handle remaining .config/opencode files.
 	symlink_directory_contents ".config/opencode" "$HOME/.config/opencode" "$dotfiles_dir" "true"
+
+	install_agent_instructions "$dotfiles_dir" || return 1
 
 	# .config/herdr is linked as a whole directory by the .config loop above;
 	# its runtime state (logs, sockets, sessions) is gitignored. Don't also link

@@ -40,6 +40,10 @@ skill (the single source of truth), pulled in by the **`coding`** orchestrator.
 
 ## Tooling Preferences
 
+When running inside a herdr session, use herdr panels only for persistent
+processes such as dev servers and watch commands. Run finite commands such as
+tests, lint, builds, and installs directly, even when running them asynchronously.
+
 The fixed stack (pnpm, Vitest, Biome, MSW, TanStack Query, Zustand, Valibot,
 Wretch, Changesets, Obsidian) lives in the **`code-quality`** skill →
 `references/tooling.md`.
@@ -63,6 +67,7 @@ Wretch, Changesets, Obsidian) lives in the **`code-quality`** skill →
 
 ## Version Control
 
+- **Use the `jj-workspaces` skill for jj feature work** — load `~/.agents/skills/jj-workspaces/SKILL.md` before starting a feature or creating/reusing an isolated workspace in any repository with `.jj`. Reuse an appropriate existing workspace; when another is needed, use `jj workspace add`, not Git worktrees, clones, or copied repositories.
 - **Check for `.jj` before running any `git` command** — if the repo has a `.jj` directory at the root, use jj. The repo is colocated and `git` commands will work but bypass jj's tracking, which is unsafe.
 - **Prefer jj for personal projects** — for my own repos, default to jj over git. It's safer (operation log, `jj undo`), simpler (no staging area), and colocated so GitHub remotes still work.
 - **The hygiene principles below apply to both VCSes** — small commits, conventional messages, lint before pushing.
