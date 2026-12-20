@@ -1,8 +1,9 @@
 # Keep Omarchy, MacBook and Mac mini in sync
 
-**Status: proposed.** This plan describes work to implement, not commands already
-installed. Each machine should work offline and catch up independently after a
-push. No machine needs to act as a server for the others.
+**Status: implemented; device rollout in progress.** See [setup and recovery](README.md).
+Checked items are implemented in the repository or verified on Omarchy.
+Cross-device checks stay open until run on both Macs. Each machine can work
+offline and catch up independently after a push.
 
 ## What goes where
 
@@ -40,18 +41,18 @@ dependencies and build outputs out of both shared repositories.
 
 ### 2. Share instructions and skills without replacing local directories
 
-`bootstrap.sh` currently replaces whole skill directories. Omarchy mixes
-repo-owned links with distribution and installer-owned skills. Replacing the
-directory would hide those skills, so don't schedule the existing bootstrap.
+The old bootstrap replaced whole skill directories. Omarchy mixes repo-owned
+links with distribution and installer-owned skills. Schedule `dots sync`, not
+initial provisioning or adoption.
 
-- [ ] Consolidate portable instructions from `.config/opencode/AGENTS.md` into
+- [x] Consolidate portable instructions from `.config/opencode/AGENTS.md` into
       `.agents/AGENTS.md`. Link the shared file into `~/.codex/AGENTS.md` and
       `~/.config/opencode/AGENTS.md`. Keep project rules in each project's
       `AGENTS.md` and agent-specific instructions separate where necessary.
-- [ ] Keep `.agents/skills/` canonical. Link each managed skill into
+- [x] Keep `.agents/skills/` canonical. Link each managed skill into
       `~/.agents/skills/` and `~/.claude/skills/`. Verify discovery from a
       project outside dotfiles in both Codex and OmO before adding other links.
-- [ ] Record external skill sources, revisions and applicable hosts in
+- [x] Record external skill sources, revisions and applicable hosts in
       `manifests/skills.toml`. Preserve Omarchy and installer-owned links.
       Report name collisions instead of overwriting them. Remove stale links
       only if they are known to be managed and still point to the old target.
@@ -61,13 +62,13 @@ directory would hide those skills, so don't schedule the existing bootstrap.
 - [ ] Create a private `agent-memory` repository and clone it to
       `~/.local/share/agent-memory/` on approved devices. Keep its contents
       outside this dotfiles checkout.
-- [ ] Add `index.md` linking to `personal/`, `projects/`, `decisions/` and
+- [x] Add `index.md` linking to `personal/`, `projects/`, `decisions/` and
       `lessons/`. Key project notes by stable project name, not absolute path.
       Link to authoritative project docs or Linear rather than copying specs.
-- [ ] Tell both agents to consult the index and relevant notes at task start.
+- [x] Tell both agents to consult the index and relevant notes at task start.
       Treat notes as context, not permission to act. If the repo is missing or
       offline, continue with available local context and flag stale information.
-- [ ] Add a shared `remember` skill. On request, propose a concise, dated
+- [x] Add a shared `remember` skill. On request, propose a concise, dated
       fact with scope and source. Review for secrets, stale duplicates and
       work confidentiality before committing and pushing. Never export raw
       conversations or automatically publish generated memories.
@@ -77,35 +78,35 @@ directory would hide those skills, so don't schedule the existing bootstrap.
 
 ### 4. Separate shared configuration from platform and host settings
 
-- [ ] Apply configuration in this order: shared files, `platforms/macos/` or
+- [x] Apply configuration in this order: shared files, `platforms/macos/` or
       `platforms/omarchy/`, then `hosts/macbook/`, `hosts/mac-mini/` or
       `hosts/omarchy/`. Select the host locally. Keep untracked overrides for
       sensitive settings.
-- [ ] Move Homebrew paths and macOS-only compiler options out of shared Fish
+- [x] Move Homebrew paths and macOS-only compiler options out of shared Fish
       settings. Replace hard-coded `/Users/...` project paths in the session
       manager with the selected host's project root.
-- [ ] Compare the active mise config with `.config/mise/config.toml` before
+- [x] Compare the active mise config with `.config/mise/config.toml` before
       linking it. Pin shared tool versions and track a lockfile covering the
       actual platforms. Separate Homebrew, App Store and Arch package lists.
       Keep laptop-only applications and monitor layouts host-specific.
 
 ### 5. Manage project checkouts safely
 
-- [ ] Add `manifests/repos.toml` with remote, group, relative destination,
+- [x] Add `manifests/repos.toml` with remote, group, relative destination,
       applicable devices, VCS and update policy per project. Resolve destinations
       under a local project root. Validate remotes and reject path collisions.
-- [ ] Clone missing projects only into empty destinations. Fetch existing
+- [x] Clone missing projects only into empty destinations. Fetch existing
       projects without changing working files by default. For opted-in Git
       projects, fast-forward only a clean checkout on its expected tracking
       branch with no local commits or operation in progress.
-- [ ] Detect `.jj` before using Git. Use jj-native operations for those repos
+- [x] Detect `.jj` before using Git. Use jj-native operations for those repos
       or report them as skipped until supported. Report dirty, ahead, diverged,
       detached and feature-branch checkouts. Never auto-stash, reset, rebase,
       switch branches, delete projects or push local work.
 
 ### 6. Add commands, then enable scheduling
 
-| Proposed command | Responsibility |
+| Command | Responsibility |
 | --- | --- |
 | `dots doctor` | Report the host, last successful sync, revisions, link conflicts, missing tools, project drift and OmO sync status without changing state. |
 | `dots apply` | Apply the selected profiles and repair owned links. A second run should make no changes. |
@@ -115,7 +116,7 @@ directory would hide those skills, so don't schedule the existing bootstrap.
 - [ ] Implement and test the commands manually on each host. Keep initial
       provisioning separate from routine sync. If the dotfiles update fails,
       skip applying changes and report the reason.
-- [ ] Prevent overlapping runs. Record success and skipped items separately.
+- [x] Prevent overlapping runs. Record success and skipped items separately.
       Offline or failed runs must not advance the last successful sync time.
 - [ ] Run `dots sync` at login and every 15 minutes using a systemd user timer
       on Omarchy and a per-user LaunchAgent on each Mac. Keep logs local and
