@@ -1,0 +1,10 @@
+# Shared CLI essentials already present on Omarchy, not a full machine snapshot.
+[bootstrap.packages]
+"pacman:fish" = "latest"
+"pacman:tmux" = "latest"
+"pacman:git" = "latest"
+"pacman:neovim" = "latest"
+"pacman:ripgrep" = "latest"
+"pacman:fd" = "latest"
+"pacman:fzf" = "latest"
+"pacman:zoxide" = "latest"

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+file=${BASH_SOURCE[0]}
+while [[ -L $file ]]; do
+    dir=$(dirname "$file")
+    file=$(readlink "$file")
+    [[ $file == /* ]] || file=$dir/$file
+done
+for py in python3 /opt/homebrew/bin/python3 /usr/local/bin/python3; do
+    if "$py" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
+        cd "$(dirname "$file")/.."
+        exec "$py" -B -m scripts.dots "$@"
+    fi
+done
+echo "dots needs Python 3.11 or newer" >&2
+exit 1

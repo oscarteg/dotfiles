@@ -1,0 +1,14 @@
+# Keep private entries in a separate local TOML file with the same format.
+# Group is a label; path is relative to the host's project root.
+# Omit hosts for all devices. Defaults: git, main, fetch (clone if missing).
+# Use ff-only only for checkouts that may advance automatically.
+# jj checkouts are unsupported; do not enroll them.
+#
+[[repos]]
+group = "personal"
+path = "oscartegiffel.com"
+remote = "git@github.com:oscarteg/oscartegiffel.com.git"
+hosts = ["omarchy", "macbook", "mac-mini"]
+vcs = "git"
+branch = "main"
+policy = "fetch"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Sync personal dotfiles at login and every 15 minutes
+
+[Timer]
+OnActiveSec=1s
+OnUnitActiveSec=15min
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

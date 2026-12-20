@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    echo "Usage: scripts/packages <omarchy|macbook|mac-mini> [review|install|upgrade]" >&2
+    exit 2
+}
+
+[[ $# -ge 1 && $# -le 2 ]] || usage
+host=$1
+action=${2-review}
+case $action in review|install|upgrade) ;; *) usage ;; esac
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+tools=$root/.config/mise/config.toml
+case $host in
+    omarchy)
+        os=Linux
+        manifests=("$root/platforms/omarchy/packages.arch.toml")
+        ;;
+    macbook|mac-mini)
+        os=Darwin
+        manifests=("$root/platforms/macos/packages.brew.toml" "$root/platforms/macos/packages.mas.toml")
+        if [[ $host == macbook ]]; then
+            manifests+=("$root/hosts/macbook/packages.brew.toml")
+        fi
+        ;;
+    *) usage ;;
+esac
+
+live=${MISE_GLOBAL_CONFIG_FILE:-${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/config.toml}
+if [[ -f $live ]] && ! cmp -s "$live" "$tools"; then
+    echo "Live mise config differs. Review local tools before linking; this command does not link files." >&2
+fi
+for file in "$tools" "${manifests[@]}"; do
+    printf '\n--- %s ---\n' "${file#"$root"/}"
+    cat "$file"
+done
+[[ $action != review ]] || exit 0
+
+if [[ $(uname -s) != "$os" || ! -t 0 || ! -t 1 ]]; then
+    echo "$action requires a terminal on $os." >&2
+    exit 1
+fi
+
+# Exclude caller project settings and unrelated global/system packages.
+cd /
+export MISE_GLOBAL_CONFIG_FILE="$tools" MISE_SYSTEM_CONFIG_FILE=/nonexistent/dots/system.toml
+platforms=linux-x64,macos-arm64,macos-x64
+mise lock --global --platform "$platforms" --check
+if [[ $action == upgrade ]]; then
+    echo "Upgrade rewrites selected shared pins and the three-platform lock, then upgrades installed packages."
+    if [[ $host == omarchy ]]; then
+        echo "Arch requires a full system upgrade (sudo pacman -Syu)."
+    fi
+else
+    echo "Install the locked tools and missing packages."
+fi
+read -r -p "Type $action to proceed on $host: " answer
+[[ $answer == "$action" ]] || exit 1
+
+if [[ $action == upgrade ]]; then
+    mise upgrade --global --interactive --bump --pin --no-prune
+    mise lock --global --platform "$platforms"
+    mise lock --global --platform "$platforms" --check
+    if [[ $host == omarchy ]]; then
+        exec sudo pacman -Syu
+    fi
+    operation=upgrade
+else
+    mise install --locked
+    operation=apply
+fi
+for manifest in "${manifests[@]}"; do
+    case $manifest in
+        *.brew.toml) manager=brew ;;
+        *.mas.toml) manager=mas ;;
+        *.arch.toml) manager=pacman ;;
+    esac
+    command -v "$manager" >/dev/null || { echo "Missing $manager" >&2; exit 1; }
+    MISE_GLOBAL_CONFIG_FILE="$manifest" mise bootstrap packages "$operation"
+done

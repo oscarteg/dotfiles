@@ -1,0 +1,11 @@
+theme = dark:koda-dark,light:koda-light
+font-family = "Berkeley Mono"
+font-thicken = true
+font-size = 16
+mouse-hide-while-typing = true
+window-padding-balance = true
+cursor-style = block
+shell-integration = fish
+shell-integration-features = no-cursor
+confirm-close-surface = false
+keybind = shift+enter=text:\x1b\r

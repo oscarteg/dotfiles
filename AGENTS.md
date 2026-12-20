@@ -4,16 +4,16 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Repository Overview
 
-This is a personal dotfiles repository for macOS development environment setup. The repository contains configuration files for various development tools and applications.
+Personal development environment for macOS and Omarchy.
 
 ## Setup and Installation
 
 The primary installation method is through the `bootstrap.sh` script:
 ```bash
-./bootstrap.sh
+./bootstrap.sh <host>
 ```
 
-This script uses rsync to copy dotfiles from the repository to the home directory, excluding git files, README, and other metadata files.
+See README.md for local profile selection, link adoption and sync safety.
 
 ## Key Configuration Files
 
@@ -22,7 +22,7 @@ This script uses rsync to copy dotfiles from the repository to the home director
 - `.config/nvim/` - Neovim configuration using LazyVim framework
 - `.gitconfig` - Git configuration
 - `.macos` - macOS system preferences script
-- `.config/mise/config.toml` - global mise tools plus system packages (brew formulae/casks/taps) under `[bootstrap.packages]`, installed via `mise bootstrap packages apply`
+- `.config/mise/config.toml` - pinned shared tools; platform packages live under `platforms/` and `hosts/`
 
 ## Neovim Configuration Structure
 
@@ -34,10 +34,10 @@ The Neovim setup uses LazyVim as the base configuration:
 
 ## Development Workflow
 
-Since this is a dotfiles repository, there are no traditional build/test commands. Changes are typically:
+Run `python3 -B -m unittest discover -s tests -v` for sync changes.
 1. Edit configuration files directly
 2. Test changes in the respective applications
-3. Run `./bootstrap.sh` to install updated configurations
+3. Run `dots doctor` to check for drift before applying changes
 
 ## Architecture Notes
 

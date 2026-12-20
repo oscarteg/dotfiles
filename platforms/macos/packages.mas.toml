@@ -1,0 +1,13 @@
+# Mac App Store (needs App Store sign-in; mas uses numeric IDs, no version pins)
+[bootstrap.packages]
+"mas:497799835" = "latest" # Xcode
+"mas:904280696" = "latest" # Things 3
+"mas:1091189122" = "latest" # Bear
+"mas:1055511498" = "latest" # Day One
+"mas:1452453066" = "latest" # Hidden Bar
+"mas:1507246666" = "latest" # Presentify
+"mas:510620098" = "latest" # MediaInfo
+"mas:1447043133" = "latest" # Cursor Pro
+"mas:1474276998" = "latest" # HP
+"mas:1569813296" = "latest" # 1Password for Safari
+"mas:1622835804" = "latest" # Kagi for Safari
