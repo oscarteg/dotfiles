@@ -1,0 +1,26 @@
+# All tracked .agents/skills/*/SKILL.md directories are shared by default.
+# These providers update separately. Revisions identify the observed baseline,
+# not permission to install or replace third-party code.
+[[provider]]
+source = "omarchy:default/agents/skills"
+revision = "4.6.1-1"
+hosts = ["omarchy"]
+skills = ["omarchy", "omarchy-contribute", "omarchy-diagnose-crash", "omarchy-make-app", "omarchy-make-game", "omarchy-make-plugin", "omarchy-make-theme"]
+
+[[provider]]
+source = "cua-driver:~/.cua-driver/skills"
+revision = "0.69.2"
+hosts = ["omarchy"]
+skills = ["cua-driver"]
+
+[[provider]]
+source = "orca:orca-linear"
+revision = "sha256:9515a4493f105dcd1c61dba175e6a86222fdb71b5a65557205fe8fdb301524eb"
+hosts = ["omarchy"]
+skills = ["orca-linear"]
+
+[[provider]]
+source = "orca:orchestration"
+revision = "sha256:ce16ea779956800f0664027cae97ea1df14a75a912d3136c29027bae3c1e63a3"
+hosts = ["omarchy"]
+skills = ["orchestration"]
