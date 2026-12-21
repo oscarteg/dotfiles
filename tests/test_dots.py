@@ -33,6 +33,7 @@ class DeviceTests(unittest.TestCase):
     def provision(self) -> None:
         repo = Path(__file__).resolve().parents[1]
         _ = shutil.copytree(repo / "scripts", self.source / "scripts")
+        _ = shutil.copy(repo / ".aerospace.toml", self.source)
         for name in ("skills", "repos"):
             manifest = self.source / f"manifests/{name}.toml"
             manifest.parent.mkdir(exist_ok=True)
