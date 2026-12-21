@@ -24,6 +24,10 @@ session logs, private conversations or credentials into shared notes.
 
 ## Commit Conventions
 
+- Before finishing any task that changes a repository, commit and push the task’s changes from every affected checkout or worktree unless explicitly asked otherwise.
+- Use the intended branch or Jujutsu bookmark. Keep unrelated edits and secrets out of the commits.
+- Verify the remote contains each commit before reporting completion or removing a worktree. If blocked, report what remains local and why.
+
 - **Conventional Commits** - format: `type(scope): description`
 - Types: `feat`, `fix`, `chore`, `refactor`, `ci`, `revert`
 - Add `!` for breaking changes: `feat(api)!: remove deprecated endpoint`
