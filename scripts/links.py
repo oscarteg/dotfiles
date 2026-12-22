@@ -93,6 +93,7 @@ def desired(profile: Profile, check: bool) -> dict[Path, Path]:
     files = tracked()
     result = skill_links(profile, files)
     result[HOME / ".local/bin/dots"] = ROOT / "scripts/dots"
+    result[HOME / ".omo/omo.jsonc"] = ROOT / ".config/omo/omo.jsonc"
     for directory in (".codex", ".config/opencode"):
         result[HOME / directory / "AGENTS.md"] = ROOT / ".agents/AGENTS.md"
     for f in files:

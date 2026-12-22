@@ -67,6 +67,10 @@ skipped. A remote mismatch requires manual review.
 
 ### Agent memory
 
+`dots` links `.config/omo/omo.jsonc` to `~/.omo/omo.jsonc` on every host.
+Review existing preferences before `dots apply --adopt`, or add `.omo/omo.jsonc`
+to `keep` for a device-local config. Keep credentials out of the shared file.
+
 The private memory URL should point to an approved private Git repository
 with a `main` branch and `index.md`. Codex and OmO consult the checkout at
 `~/.local/share/agent-memory`. Ask for `remember` to propose a reviewed change.

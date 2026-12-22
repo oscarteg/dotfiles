@@ -40,6 +40,8 @@ class DeviceTests(unittest.TestCase):
             _ = manifest.write_text(f"{'provider' if name == 'skills' else 'repos'} = []\n")
         (self.source / ".config/tms").mkdir(parents=True)
         _ = shutil.copy(repo / ".config/tms/config.toml", self.source / ".config/tms")
+        (self.source / ".config/omo").mkdir()
+        _ = shutil.copy(repo / ".config/omo/omo.jsonc", self.source / ".config/omo")
         (self.source / ".agents/skills/example").mkdir(parents=True)
         _ = (self.source / ".agents/AGENTS.md").write_text("Shared")
         _ = (self.source / ".agents/skills/example/SKILL.md").write_text("Example")
@@ -104,7 +106,12 @@ class DeviceTests(unittest.TestCase):
         target = self.home / ".config/tms/config.toml"
         target.parent.mkdir(parents=True)
         _ = target.write_text("Old configuration")
+        omo = self.home / ".omo/omo.jsonc"
+        omo.parent.mkdir()
+        _ = omo.write_text("Local preferences")
         self.cli("apply", "--adopt", expected=1)
+        self.assertEqual(omo.readlink(), self.clone / ".config/omo/omo.jsonc")
+        self.assertEqual([p.read_text() for p in self.state.glob("backup-*/.omo/omo.jsonc")], ["Local preferences"])
         self.assertEqual((skill / "SKILL.md").read_text(), "Installer")
         backups = list(self.state.glob("backup-*/.config/tms/config.toml"))
         self.assertEqual([p.read_text() for p in backups], ["Old configuration"])
