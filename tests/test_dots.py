@@ -30,7 +30,7 @@ class DeviceTests(unittest.TestCase):
         }
         self.host = "macbook" if os.uname().sysname == "Darwin" else "omarchy"
 
-    def provision(self) -> None:
+    def provision(self, *, colocated: bool = False) -> None:
         repo = Path(__file__).resolve().parents[1]
         _ = shutil.copytree(repo / "scripts", self.source / "scripts")
         _ = shutil.copy(repo / ".aerospace.toml", self.source)
@@ -47,6 +47,9 @@ class DeviceTests(unittest.TestCase):
         _ = git(self.source, "config", "commit.gpgsign", "false")
         self.publish("initial")
         _ = git(self.home, "clone", "-q", str(self.source), str(self.clone))
+        if colocated:
+            for args in (["git", "init", "--colocate"], ["bookmark", "track", "main@origin"]):
+                subprocess.run(["jj", *args], cwd=self.clone, env=self.env, check=True, timeout=15)
         self.cli("init", self.host)
 
     def publish(self, message: str) -> None:
@@ -59,6 +62,22 @@ class DeviceTests(unittest.TestCase):
             capture_output=True, timeout=20, text=True, check=False,
         )
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+
+    def test_jj_sync_updates_links_and_preserves_local_work(self) -> None:
+        self.provision(colocated=True)
+        incoming = self.source / ".config/fish/functions/new.fish"
+        incoming.parent.mkdir(parents=True)
+        _ = incoming.write_text("echo new")
+        self.publish("add function")
+        self.cli("sync")
+        linked = self.home / incoming.relative_to(self.source)
+        self.assertEqual(linked.read_text(), "echo new")
+        self.cli("sync")
+        _ = linked.write_text("echo mine")
+        _ = incoming.write_text("echo theirs")
+        self.publish("edit function")
+        self.cli("sync", expected=1)
+        self.assertEqual(linked.read_text(), "echo mine")
 
     def test_sync_rolls_forward_and_reverts_only_owned_links(self) -> None:
         self.provision()

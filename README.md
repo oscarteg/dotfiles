@@ -1,7 +1,7 @@
 # Dotfiles
 
-Shared configuration for Omarchy, MacBook and Mac mini. Use a regular Git
-checkout of `main`, Python 3.11+, Git and a trusted `origin`. Scheduled updates
+Shared configuration for Omarchy, MacBook and Mac mini. Use a jj workspace
+or Git checkout of `main`, Python 3.11+, Git and a trusted `origin`. Manual updates
 run code from that remote as your user. Review who can push there first.
 
 ## Set up one machine
@@ -9,7 +9,8 @@ run code from that remote as your user. Review who can push there first.
 1. Check local edits and inventory existing skill providers and tool versions
    **before pulling**. Older installations symlink whole directories, so a Git
    update can change active files immediately. Save local overrides outside the
-   checkout. If `.jj` exists, use a separate Git clone for dotfiles.
+   checkout. To convert a Git clone in place, run `jj git init --colocate`
+   and `jj bookmark track main@origin`. Skip initialization if `.jj` exists.
 2. From the updated checkout, initialize once. Substitute `mac-mini` or
    `omarchy` as appropriate. The default project roots are `~/Developer/Personal`
    on macOS and `~/Projects` on Linux. Omit the memory URL to opt out.
@@ -31,11 +32,11 @@ run code from that remote as your user. Review who can push there first.
    skills are not replaced. The command prints the backup directory.
 5. Add `~/.local/bin` to PATH. Run `dots upgrade` to review packages, `dots sync`
    for a manual update, then `dots doctor`. Confirm the correct project paths
-   and expected skips before running `dots schedule install` on that device.
+   and expected skips. Updates run only when requested.
 
 ## Daily use
 
-- `dots doctor` inspects cached Git refs, link ownership, missing binaries, the
+- `dots doctor` inspects cached refs and jj snapshots, link ownership, missing binaries, the
   last run and OmO status. It does not fetch projects or repair anything.
 - `dots apply` works offline. Tracked shared files are overlaid by
   `platforms/<platform>/home/`, then `hosts/<host>/home/`. The `keep` list wins.
@@ -44,14 +45,13 @@ run code from that remote as your user. Review who can push there first.
   memory and projects. It never pushes. A dirty dotfiles checkout blocks the run.
   Commit and push intended changes manually. A failed run keeps the prior
   success timestamp. Concurrent runs exit 75.
+  In jj, leave `@` empty and undescribed on the tracked `main` history.
+  Run `jj status` before `dots doctor` to refresh its snapshot. Sync checks
+  for edits itself before moving the workspace.
 - `dots upgrade install` provisions locked tools and missing system packages.
   `dots upgrade upgrade` interactively updates pins and packages; on Omarchy
   this includes a full system upgrade. Both require terminal confirmation.
-  Neither runs on a timer.
-- `dots schedule status` checks the login/15-minute user timer or LaunchAgent.
-  `dots schedule remove` stops future runs. See `~/.local/state/dots/` for
-  previous results, skipped projects, backups and `schedule.log`. After three
-  consecutive failures the runner sends one desktop notification.
+- See `~/.local/state/dots/` for previous results, skipped projects and backups.
 
 ### Projects
 
@@ -60,7 +60,7 @@ Use `manifests/repos.toml` for public entries. Keep private entries in
 selected project root. Omit `hosts` to include all machines. Missing projects
 are cloned; `fetch` leaves existing working files alone. Choose `ff-only`
 explicitly to advance clean tracking branches. Local edits, local commits,
-unexpected branches, operations in progress and jj checkouts are reported and
+unexpected branches and Git operations in progress are reported and
 skipped. A remote mismatch requires manual review.
 
 ### Agent memory
@@ -75,9 +75,9 @@ agent databases, sessions or authentication stores.
 
 ### Recovery and tests
 
-Disable scheduling first. Revert a bad shared change with a new commit. To
+Revert a bad shared change with a new commit. To
 restore a local file, add it to `keep`, verify the current link target, unlink
 only that managed link and move the corresponding backup back into place.
-Run `dots apply` and `dots doctor` before resuming the schedule.
+Run `dots apply` and `dots doctor` before the next sync.
 
-Run `python3 -B -m unittest discover -s tests -v` for isolated CLI and Git tests.
+Run `python3 -B -m unittest discover -s tests -v` for isolated CLI, Git and jj tests.

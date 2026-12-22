@@ -17,22 +17,13 @@ from pathlib import Path
 from typing import Final
 
 from scripts.links import CONFIG, HOME, ROOT, STATE, Profile, apply, save
-from scripts.projects import ProjectError, entries, reconcile
+from scripts.projects import ProjectError, entries, origin_url, reconcile, revision
 
 LOCAL: Final = CONFIG / "local.toml"
 MEMORY: Final = HOME / ".local/share/agent-memory"
 LAST: Final = STATE / "last-success"
 USAGE: Final = """Usage: dots doctor | apply [--adopt] | sync | upgrade [install|upgrade]
-       dots init <omarchy|macbook|mac-mini> [project-root] [private-memory-remote]
-       dots schedule <status|install|remove>"""
-
-
-def git(path: Path, *args: str) -> str:
-    if os.path.lexists(path / ".jj"):
-        raise ProjectError("jj checkout: skipping Git")
-    return subprocess.check_output(
-        ["git", *args], cwd=path, text=True, timeout=15
-    ).strip()
+       dots init <omarchy|macbook|mac-mini> [project-root] [private-memory-remote]"""
 
 
 def initialize(host: str, args: list[str]) -> None:
@@ -43,7 +34,7 @@ def initialize(host: str, args: list[str]) -> None:
         raise ProjectError("host does not match OS")
     default = "Projects" if host == "omarchy" else "Developer/Personal"
     projects = Path(args[0]).expanduser().resolve() if args else HOME / default
-    origin = git(ROOT, "remote", "get-url", "origin")
+    origin = origin_url(ROOT)
     memory = args[1] if len(args) == 2 else ""
     for url in (origin, memory):
         if "://" in url and "@" in url and not url.startswith("ssh://"):
@@ -105,7 +96,7 @@ def update_projects(profile: Profile, memory: str, *, check: bool) -> bool:
     for path, remote, branch, policy in jobs:
         try:
             status = reconcile(path, remote, branch, policy, check=check)
-            sha = git(path, "rev-parse", "--short", "HEAD") if (path / ".git").exists() else "-"
+            sha = revision(path)[:12] if (path / ".git").exists() or (path / ".jj").exists() else "-"
             print(f"{path.name} {sha}: {status}")
         except ProjectError as error:
             skipped.append(f"{path.name}: {error}")
@@ -148,7 +139,7 @@ def run(args: list[str], *, refreshed: bool = False) -> int:
     check = args == ["doctor"]
     if check:
         diagnostics()
-    before = git(ROOT, "rev-parse", "HEAD")
+    before = revision(ROOT)
     print(f"dotfiles: {before[:12]}")
     clean = True
     try:
@@ -158,7 +149,7 @@ def run(args: list[str], *, refreshed: bool = False) -> int:
             raise
         clean = False
         print(f"dotfiles blocked: {error}")
-    if not check and not refreshed and before != git(ROOT, "rev-parse", "HEAD"):
+    if not check and not refreshed and before != revision(ROOT):
         # The parent holds the operation lock while the new revision applies.
         return subprocess.call(
             [sys.executable, "-B", "-c",
@@ -177,8 +168,6 @@ def main(args: list[str]) -> int:
     if not args or args == ["--help"]:
         print(USAGE)
         return 0
-    if args[0] == "schedule":
-        return subprocess.call([ROOT / "scripts/schedule", *args[1:]])
     if args[0] == "doctor":
         return run(args)
     STATE.mkdir(parents=True, exist_ok=True)

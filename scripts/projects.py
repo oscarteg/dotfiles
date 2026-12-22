@@ -1,4 +1,4 @@
-"""Validate project manifests and reconcile individual Git checkouts."""
+"""Validate project manifests and reconcile Git and Jujutsu checkouts."""
 
 import os
 import re
@@ -101,9 +101,9 @@ def entries(manifest: Path, root: Path, host: str) -> Iterator[tuple[Path, str, 
     return iter(selected)
 
 
-def _git(path: Path, *args: str) -> str:
+def _vcs(path: Path, program: str, *args: str) -> str:
     """Keep probes read-only and credentials and remote URLs out of diagnostics."""
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "JJ_"))}
     env.update(
         GIT_TERMINAL_PROMPT="0",
         GIT_ASKPASS="false",
@@ -113,9 +113,13 @@ def _git(path: Path, *args: str) -> str:
         GIT_ALLOW_PROTOCOL="file:https:ssh",
         GCM_INTERACTIVE="never",
     )
+    options = (
+        ["-c", "credential.interactive=false", "-c", "core.fsmonitor=false"]
+        if program == "git" else ["--color=never", "--no-pager"]
+    )
     try:
         result = subprocess.run(
-            ["git", "-c", "credential.interactive=false", "-c", "core.fsmonitor=false", *args],
+            [program, *options, *args],
             cwd=path,
             env=env,
             stdin=subprocess.DEVNULL,
@@ -124,10 +128,76 @@ def _git(path: Path, *args: str) -> str:
             check=True,
         )
     except subprocess.TimeoutExpired:
-        raise ProjectError(f"git {args[0]} timed out") from None
+        raise ProjectError(f"{program} {args[0]} timed out") from None
     except (OSError, subprocess.CalledProcessError):
-        raise ProjectError(f"git {args[0]} failed") from None
+        raise ProjectError(f"{program} {args[0]} failed") from None
     return os.fsdecode(result.stdout).removesuffix("\n")
+
+
+def _git(path: Path, *args: str) -> str:
+    return _vcs(path, "git", *args)
+
+
+def jj(path: Path, *args: str, snapshot: bool = False) -> str:
+    flags = [] if snapshot else ["--ignore-working-copy"]
+    return _vcs(path, "jj", *args, *flags)
+
+
+def origin_url(path: Path) -> str:
+    if not os.path.lexists(path / ".jj"):
+        return _git(path, "remote", "get-url", "--all", "origin")
+    remotes = jj(path, "git", "remote", "list").splitlines()
+    origins = [line.split(maxsplit=1) for line in remotes if line.startswith("origin ")]
+    if len(origins) != 1 or len(origins[0]) != 2:
+        raise ProjectError("missing or ambiguous origin remote")
+    return origins[0][1]
+
+
+def revision(path: Path) -> str:
+    if os.path.lexists(path / ".jj"):
+        return jj(path, "log", "--no-graph", "-r", "@-", "-T", "commit_id")
+    return _git(path, "rev-parse", "HEAD")
+
+
+def _reconcile_jj(path: Path, remote: str, branch: str, policy: str, check: bool) -> str:
+    if (path / ".jj").is_symlink() or jj(path, "workspace", "root") != str(path):
+        raise ProjectError("not a jj workspace root")
+    if origin_url(path) != remote:
+        raise ProjectError("wrong origin remote")
+    def clean_workspace() -> bool:
+        clean = "empty && !conflict && !description && parents.len() == 1"
+        return jj(path, "log", "--no-graph", "-r", "@", "-T", clean, snapshot=not check) == "true"
+
+    def commit_id(revset: str) -> str:
+        return jj(path, "log", "--no-graph", "-r", revset, "-T", "commit_id")
+
+    if not clean_workspace():
+        raise LocalWork("dirty or non-empty jj change")
+    base = revision(path)
+    target = f'"{branch}"@origin'
+    tracked = f'tracked_remote_bookmarks("{branch}", "origin")'
+    if policy == "ff-only" and (
+        commit_id(tracked) != commit_id(target) or commit_id(f'"{branch}"') != commit_id(target)
+    ):
+        raise LocalWork(f"check jj bookmark tracking for {branch}@origin")
+    if not check:
+        jj(path, "git", "fetch", "--remote", "origin", "--branch", branch, snapshot=True)
+    if commit_id(f"@- & ::{target}") != base:
+        raise LocalWork("jj workspace ahead of or diverged from origin")
+    head = commit_id(target)
+    state = "up to date" if base == head else "behind"
+    if check:
+        return f"{state} (cached)"
+    if policy == "fetch":
+        return f"fetched; {state}"
+    if commit_id(f'"{branch}"') != head:
+        raise LocalWork(f"check jj bookmark tracking for {branch}@origin")
+    if base == head:
+        return state
+    if not clean_workspace() or revision(path) != base:
+        raise LocalWork("jj workspace changed during fetch")
+    jj(path, "new", head, snapshot=True)
+    return f"fast-forwarded jj workspace to {head[:12]}"
 
 
 _OPERATIONS: Final = (
@@ -169,7 +239,7 @@ def reconcile(path: Path, remote: str, branch: str, policy: str, *, check: bool)
             raise ProjectError("symlink destination")
         path = path.resolve()
         if os.path.lexists(path / ".jj"):
-            raise LocalWork("jj checkout unsupported")
+            return _reconcile_jj(path, remote, branch, policy, check)
         if not (path / ".git").exists():
             if path.exists() and (not path.is_dir() or any(path.iterdir())):
                 raise ProjectError("non-empty or invalid destination")

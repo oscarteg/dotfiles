@@ -1,6 +1,0 @@
-[Unit]
-Description=Sync personal dotfiles
-
-[Service]
-Type=oneshot
-ExecStart=/bin/bash "%h/.local/libexec/dots-sync"

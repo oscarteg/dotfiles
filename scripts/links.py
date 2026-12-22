@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, TypedDict
 
+from scripts.projects import jj
+
 ROOT: Final = Path(__file__).resolve().parents[1]
 HOME: Final = Path.home()
 STATE: Final = HOME / ".local/state/dots"
@@ -40,10 +42,11 @@ class Profile:
 
 def tracked() -> list[Path]:
     if os.path.lexists(ROOT / ".jj"):
-        raise RuntimeError("jj dotfiles checkout: use a standalone Git clone")
-    files = subprocess.check_output(
-        ["git", "ls-files", "-z"], cwd=ROOT, timeout=15
-    ).decode()
+        files = jj(ROOT, "file", "list", "-T", 'path ++ "\\0"')
+    else:
+        files = subprocess.check_output(
+            ["git", "ls-files", "-z"], cwd=ROOT, timeout=15
+        ).decode()
     return [Path(name) for name in files.split("\0") if name]
 
 
