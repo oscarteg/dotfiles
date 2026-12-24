@@ -138,9 +138,12 @@ the Obsidian vault. Obsidian stays for personal notes and journalling only.
   checks on main and publish the exact tested artifacts from GitHub-hosted
   Actions. Disable Cloudflare Git builds and previews. Never use deploy
   hooks, manual uploads or Mac mini jobs for Pages or Workers.
-- `citadel-apps` owns its Pages and Worker deployment steps, scripts and
-  dedicated Actions credentials. Keep the private personal website and
-  journal build in `citadel`. Check the live revision and URL after publishing.
+- Centralize reusable Cloudflare deployment workflows, publishing scripts
+  and project allowlists in `citadel`. Private apps such as `citadel-apps`
+  call a reviewed, commit-pinned workflow with their successful main run ID
+  and dedicated Actions credentials. Keep app-specific checks in the app
+  repository. The private website and journal build in `citadel` calls the
+  same publisher locally. Verify the live revision and URL after publishing.
 - All other personal apps run in Docker on the Citadel cluster. Move an app
   to Docker when it gains a production runtime. Keep independent marketing
   sites on Pages. Jot is the explicit exception. Its editor stays on Pages
