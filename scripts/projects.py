@@ -20,6 +20,9 @@ _REMOTE: Final = re.compile(
 _FIELDS: Final = {"group", "path", "remote", "hosts", "vcs", "branch", "policy"}
 
 
+Project: TypeAlias = tuple[Path, str, str, str, str]
+
+
 class ProjectError(RuntimeError):
     """A manifest or checkout cannot be reconciled safely."""
     skippable: ClassVar[bool] = False
@@ -55,9 +58,9 @@ def _text(value: _TomlValue | None, index: int) -> str:
     return value
 
 
-def entries(manifest: Path, root: Path, host: str) -> Iterator[tuple[Path, str, str, str]]:
+def entries(manifest: Path, root: Path, host: str) -> Iterator[Project]:
     """Validate the entire shared or private manifest before exposing any work."""
-    selected: list[tuple[Path, str, str, str]] = []
+    selected: list[Project] = []
     seen: set[Path] = set()
     try:
         root = root.resolve()
@@ -74,13 +77,14 @@ def entries(manifest: Path, root: Path, host: str) -> Iterator[tuple[Path, str, 
                 isinstance(h, str) and h.strip() for h in hosts
             ):
                 raise ProjectError(f"invalid hosts in entry {i}")
-            if row.get("vcs", "git") != "git":
+            group = _text(row.get("group", "personal"), i)
+            vcs = _text(row.get("vcs", "jj" if group == "personal" else "git"), i)
+            if vcs not in ("git", "jj"):
                 raise ProjectError(f"unsupported VCS in entry {i}")
             remote = _text(row.get("remote"), i)
             branch = _text(row.get("branch", "main"), i)
             policy = _text(row.get("policy", "fetch"), i)
             relative = _text(row.get("path"), i)
-            _ = _text(row.get("group", "default"), i)
             _validate(remote, branch, policy)
             path = root / relative
             if (
@@ -95,7 +99,7 @@ def entries(manifest: Path, root: Path, host: str) -> Iterator[tuple[Path, str, 
                 raise ProjectError(f"destination collision in entry {i}")
             seen.add(key)
             if host in hosts:
-                selected.append((path, remote, branch, policy))
+                selected.append((path, remote, branch, policy, vcs))
     except (OSError, ValueError) as exc:
         raise ProjectError(f"cannot read or resolve manifest {manifest}") from exc
     return iter(selected)
@@ -231,7 +235,20 @@ def _guard(path: Path, remote: str, branch: str) -> None:
         raise LocalWork("dirty checkout")
 
 
-def reconcile(path: Path, remote: str, branch: str, policy: str, *, check: bool) -> str:
+def init_jj(path: Path, remote: str, branch: str, *, check: bool) -> None:
+    """Colocate only standalone, clean clones on the intended tracking branch."""
+    _guard(path, remote, branch)
+    worktrees = _git(path, "worktree", "list", "--porcelain").splitlines()
+    if not (path / ".git").is_dir() or sum(line.startswith("worktree ") for line in worktrees) != 1:
+        raise LocalWork("multiple or linked Git worktrees")
+    if _git(path, "rev-list", "--count", f"refs/remotes/origin/{branch}..HEAD") != "0":
+        raise LocalWork("local commits before jj migration")
+    if not check:
+        jj(path, "git", "init", "--colocate", snapshot=True)
+        jj(path, "bookmark", "track", f"{branch}@origin", snapshot=True)
+
+
+def reconcile(path: Path, remote: str, branch: str, policy: str, vcs: str = "git", *, check: bool) -> str:
     """Inspect cached refs only in check mode; otherwise clone, fetch or advance."""
     _validate(remote, branch, policy)
     try:
@@ -244,13 +261,23 @@ def reconcile(path: Path, remote: str, branch: str, policy: str, *, check: bool)
             if path.exists() and (not path.is_dir() or any(path.iterdir())):
                 raise ProjectError("non-empty or invalid destination")
             if check:
-                return "missing; would clone"
+                return f"missing; would clone with {vcs}"
             path.parent.mkdir(parents=True, exist_ok=True)
+            if vcs == "jj":
+                jj(path.parent, "git", "clone", "--colocate", "--branch", branch,
+                   "--", remote, str(path), snapshot=True)
+                return f"cloned {branch} with jj"
             _ = _git(path.parent, "clone", "--origin", "origin", "--branch", branch, "--", remote, str(path))
             _guard(path, remote, branch)
             return f"cloned {branch}"
     except (OSError, ValueError) as exc:
         raise ProjectError(f"invalid destination: {path}") from exc
+
+    if vcs == "jj":
+        init_jj(path, remote, branch, check=check)
+        if check:
+            return "Git checkout; would initialize jj"
+        return _reconcile_jj(path, remote, branch, policy, check=False)
 
     _guard(path, remote, branch)
     tracking = f"refs/remotes/origin/{branch}"

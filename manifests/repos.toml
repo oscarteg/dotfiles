@@ -1,6 +1,6 @@
 # Keep private entries in ~/.config/dots/repos.toml with the same format.
-# Group is a label; path is relative to the host's project root.
-# Omit hosts for all devices. Defaults: git, main, fetch (clone if missing).
+# Personal projects default to jj. Each path is relative to the host's project root.
+# Omit hosts for all devices. Defaults: personal, main, fetch (clone if missing).
 # Use ff-only only for checkouts that may advance automatically.
 # Existing Git and jj checkouts are detected automatically.
 #
@@ -9,7 +9,6 @@ group = "personal"
 path = "oscartegiffel.com"
 remote = "git@github.com:oscarteg/oscartegiffel.com.git"
 hosts = ["omarchy", "macbook", "mac-mini"]
-vcs = "git"
 branch = "main"
 policy = "fetch"
 

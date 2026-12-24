@@ -82,6 +82,7 @@ Wretch, Changesets, Obsidian) lives in the **`code-quality`** skill →
 
 - **Check for `.jj` before running any `git` command** — if the repo has a `.jj` directory at the root, use jj. The repo is colocated and `git` commands will work but bypass jj's tracking, which is unsafe.
 - **Prefer jj for personal projects** — for my own repos, default to jj over git. It's safer (operation log, `jj undo`), simpler (no staging area), and colocated so GitHub remotes still work.
+- Create personal repositories with `jj git init --colocate` and clone them with `jj git clone --colocate <url>`. Keep `.jj/` local to each workspace.
 - **The hygiene principles below apply to both VCSes** — small commits, conventional messages, lint before pushing.
 
 ## Git Hygiene

@@ -18,7 +18,15 @@ from pathlib import Path
 from typing import Final
 
 from scripts.links import CONFIG, HOME, ROOT, STATE, Profile, apply, save
-from scripts.projects import ProjectError, entries, origin_url, reconcile, revision
+from scripts.projects import (
+    Project,
+    ProjectError,
+    entries,
+    init_jj,
+    origin_url,
+    reconcile,
+    revision,
+)
 
 LOCAL: Final = CONFIG / "local.toml"
 MEMORY: Final = HOME / ".local/share/agent-memory"
@@ -40,6 +48,8 @@ def initialize(host: str, args: list[str]) -> None:
     for url in (origin, memory):
         if "://" in url and "@" in url and not url.startswith("ssh://"):
             raise ProjectError("use credential-free remotes")
+    if not LOCAL.exists() and not os.path.lexists(ROOT / ".jj"):
+        init_jj(ROOT, origin, "main", check=False)
     CONFIG.mkdir(exist_ok=True, parents=True, mode=0o700)
     with LOCAL.open("x") as out:
         for key, value in (("host", host), ("projects", str(projects)),
@@ -49,10 +59,10 @@ def initialize(host: str, args: list[str]) -> None:
     print(f"Created {LOCAL}. Review dots doctor before applying.")
 
 
-def checkouts(profile: Profile) -> list[tuple[Path, str, str, str]]:
+def checkouts(profile: Profile) -> list[Project]:
     """Validate private and public destinations together before cloning."""
     paths = [ROOT, MEMORY]
-    jobs: list[tuple[Path, str, str, str]] = []
+    jobs: list[Project] = []
     for manifest in (ROOT / "manifests/repos.toml", CONFIG / "repos.toml"):
         if manifest.parent == CONFIG and not manifest.exists():
             continue
@@ -109,14 +119,14 @@ def exchange_history(peers: list[str]) -> bool:
 def update_projects(profile: Profile, memory: str, *, check: bool) -> bool:
     jobs = checkouts(profile)
     if memory:
-        jobs.insert(0, (MEMORY, memory, "main", "ff-only"))
+        jobs.insert(0, (MEMORY, memory, "main", "ff-only", "git"))
     else:
         print("private memory not configured")
     skipped: list[str] = []
     failed = False
-    for path, remote, branch, policy in jobs:
+    for path, remote, branch, policy, vcs in jobs:
         try:
-            status = reconcile(path, remote, branch, policy, check=check)
+            status = reconcile(path, remote, branch, policy, vcs, check=check)
             sha = revision(path)[:12] if (path / ".git").exists() or (path / ".jj").exists() else "-"
             print(f"{path.name} {sha}: {status}")
         except ProjectError as error:
@@ -164,7 +174,7 @@ def run(args: list[str], *, refreshed: bool = False) -> int:
     print(f"dotfiles: {before[:12]}")
     clean = True
     try:
-        print(reconcile(ROOT, origin, "main", "ff-only", check=check or refreshed))
+        print(reconcile(ROOT, origin, "main", "ff-only", "jj", check=check or refreshed))
     except ProjectError as error:
         if not check:
             raise

@@ -1,7 +1,7 @@
 # Dotfiles
 
-Shared configuration for Omarchy, MacBook and Mac mini. Use a jj workspace
-or Git checkout of `main`, Python 3.11+, Git and a trusted `origin`. Manual updates
+Shared configuration for Omarchy, MacBook and Mac mini. Install jj and Git before bootstrap.
+Use Python 3.11+ and a trusted `origin` with a `main` branch. Manual updates
 run code from that remote as your user. Review who can push there first.
 
 ## Set up one machine
@@ -9,8 +9,10 @@ run code from that remote as your user. Review who can push there first.
 1. Check local edits and inventory existing skill providers and tool versions
    **before pulling**. Older installations symlink whole directories, so a Git
    update can change active files immediately. Save local overrides outside the
-   checkout. To convert a Git clone in place, run `jj git init --colocate`
-   and `jj bookmark track main@origin`. Skip initialization if `.jj` exists.
+   checkout. For a new device, use
+   `jj git clone --colocate git@github.com:oscarteg/dotfiles.git ~/Developer/dotfiles`.
+   Bootstrap initializes jj in an existing clean standalone Git clone on
+   `main` and tracks `main@origin`. Each device keeps its own `.jj` directory.
 2. From the updated checkout, initialize once. Substitute `mac-mini` or
    `omarchy` as appropriate. The default project roots are `~/Developer/Personal`
    on macOS and `~/Projects` on Linux. Omit the memory URL to opt out.
@@ -59,8 +61,18 @@ run code from that remote as your user. Review who can push there first.
 
 Use `manifests/repos.toml` for public entries. Keep private entries in
 `~/.config/dots/repos.toml` using the same format. Paths are relative to the
-selected project root. Omit `hosts` to include all machines. Missing projects
-are cloned; `fetch` leaves existing working files alone. Choose `ff-only`
+selected project root. Omit `hosts` to include all machines. The default group is `personal`.
+Personal projects use colocated jj by default. Other groups default to Git.
+Set `vcs = "git"` or `vcs = "jj"` per entry to override the default.
+Existing jj workspaces always use jj. The separate private memory checkout
+continues to use Git unless already colocated.
+
+`dots doctor` previews conversions. `dots sync` clones missing projects and
+initializes jj in eligible Git clones. It skips dirty checkouts, local commits,
+unexpected branches and multiple worktrees during conversion. For personal
+repos outside the manifests, use `jj git clone --colocate <url>`.
+
+`fetch` leaves existing working files alone. Choose `ff-only`
 explicitly to advance clean tracking branches. Local edits, local commits,
 unexpected branches and Git operations in progress are reported and
 skipped. A remote mismatch requires manual review.

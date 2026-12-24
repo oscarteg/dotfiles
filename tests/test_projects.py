@@ -37,10 +37,15 @@ class ManifestTests(Sandbox):
             + 'path="other"\nremote="https://example.org/other.git"\n'
             + 'branch="release/1"\npolicy="ff-only"\nvcs="git"\n'
         )
-        shared = (self.root / "Team/app", "git@example.org:team/app.git", "main", "fetch")
-        other = (self.root / "other", "https://example.org/other.git", "release/1", "ff-only")
+        shared = (self.root / "Team/app", "git@example.org:team/app.git", "main", "fetch", "git")
+        other = (self.root / "other", "https://example.org/other.git", "release/1", "ff-only", "git")
         self.assertEqual(list(entries(self.file, self.root, "omarchy")), [shared])
         self.assertEqual(list(entries(self.file, self.root, "macbook")), [shared, other])
+
+    def test_personal_projects_default_to_jj(self) -> None:
+        for extra, expected in [("", "jj"), ('vcs="git"', "git"), ('vcs="jj"', "jj")]:
+            self.file.write_text(self.first + 'group="personal"\n' + extra)
+            self.assertEqual(next(entries(self.file, self.root, "macbook"))[-1], expected)
 
     def test_invalid_later_entry_blocks_first_even_on_another_host(self) -> None:
         (self.root / "link").symlink_to(self.root.parent)
@@ -53,7 +58,7 @@ class ManifestTests(Sandbox):
                 "ext::command", "--upload-pack=bad", "https://secret@example.org/x",
                 "ssh://-bad/path", "relative/path", "https:///nohost",
             )),
-            valid + 'branch="../bad"', valid + 'policy="pull"', valid + 'vcs="jj"',
+            valid + 'branch="../bad"', valid + 'policy="pull"', valid + 'vcs="svn"',
         ]:
             with self.subTest(row=row), self.assertRaises(RuntimeError):
                 _ = self.file.write_text(self.first + '[[repos]]\nhosts=["macbook"]\n' + row)
@@ -96,6 +101,42 @@ class CheckoutTests(Sandbox):
 
     def sync(self, policy: str = "ff-only", *, check: bool = False) -> str:
         return reconcile(self.path, str(self.remote), "main", policy, check=check)
+
+    def test_jj_clone_and_repeat_sync(self) -> None:
+        reconcile(self.path, str(self.remote), "main", "fetch", "jj", check=False)
+        self.assertTrue((self.path / ".jj").is_dir())
+        self.assertTrue((self.path / ".git").is_dir())
+        revision(self.remote, "next")
+        self.sync()
+        self.assertEqual((self.path / "note").read_text(), "next")
+
+    def test_migration_protects_edits_and_preserves_fetch_only(self) -> None:
+        self.sync()
+        args = (self.path, str(self.remote), "main", "fetch", "jj")
+        self.assertIn("jj", reconcile(*args, check=True))
+        self.assertFalse((self.path / ".jj").exists())
+        note = self.path / "note"
+        note.write_text("local")
+        with self.assertRaisesRegex(RuntimeError, "dirty"):
+            reconcile(*args, check=False)
+        self.assertFalse((self.path / ".jj").exists())
+        note.write_text("base")
+        revision(self.remote, "next")
+        reconcile(*args, check=False)
+        self.assertTrue((self.path / ".jj").is_dir())
+        self.assertEqual(note.read_text(), "base")
+        self.assertIn("behind", self.sync(check=True))
+
+    def test_jj_migration_skips_local_commits_and_worktrees(self) -> None:
+        self.sync()
+        args = (self.path, str(self.remote), "main", "fetch", "jj")
+        revision(self.path, "mine")
+        with self.assertRaisesRegex(RuntimeError, "local commits"):
+            reconcile(*args, check=False)
+        git(self.path, "worktree", "add", "--detach", str(self.root / "other"))
+        with self.assertRaisesRegex(RuntimeError, "worktrees"):
+            reconcile(*args, check=False)
+        self.assertFalse((self.path / ".jj").exists())
 
     def test_missing_check_does_not_create_parents(self) -> None:
         self.assertIn("missing", self.sync(check=True))

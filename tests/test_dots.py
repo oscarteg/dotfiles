@@ -53,6 +53,7 @@ class DeviceTests(unittest.TestCase):
             for args in (["git", "init", "--colocate"], ["bookmark", "track", "main@origin"]):
                 subprocess.run(["jj", *args], cwd=self.clone, env=self.env, check=True, timeout=15)
         self.cli("init", self.host)
+        self.assertTrue((self.clone / ".jj").is_dir())
 
     def publish(self, message: str) -> None:
         _ = git(self.source, "add", ".")

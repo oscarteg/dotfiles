@@ -8,3 +8,4 @@
 "pacman:fd" = "latest"
 "pacman:fzf" = "latest"
 "pacman:zoxide" = "latest"
+"pacman:jujutsu" = "latest"
