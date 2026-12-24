@@ -7,6 +7,7 @@
 import fcntl
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,7 +23,7 @@ from scripts.projects import ProjectError, entries, origin_url, reconcile, revis
 LOCAL: Final = CONFIG / "local.toml"
 MEMORY: Final = HOME / ".local/share/agent-memory"
 LAST: Final = STATE / "last-success"
-USAGE: Final = """Usage: dots doctor | apply [--adopt] | sync | upgrade [install|upgrade]
+USAGE: Final = """Usage: dots doctor | apply [--adopt] | sync | history | upgrade [install|upgrade]
        dots init <omarchy|macbook|mac-mini> [project-root] [private-memory-remote]"""
 
 
@@ -76,13 +77,46 @@ def diagnostics() -> None:
         binary = "rustc" if tool == "rust" else tool
         if not shutil.which(binary):
             print(f"missing tool on PATH: {binary} (pinned {pin})")
-    if not shutil.which("omo"):
-        print("OmO unavailable")
-        return
-    result = subprocess.run(["omo", "sync", "status"], text=True, capture_output=True,
-                            timeout=15, stdin=subprocess.DEVNULL, check=False)
-    line = next((s for s in result.stdout.splitlines() if s.startswith("This device:")), "")
-    print("OmO:", line.partition(",")[2].strip() or "check `omo sync status`")
+    peers = history_peers()
+    print("Déjà Vu peers:", ", ".join(peers) or "disabled")
+    if peers and not shutil.which("deja"):
+        print("missing tool on PATH: deja")
+
+
+def history_peers() -> list[str]:
+    peers = tomllib.loads(LOCAL.read_text()).get("history_peers", [])
+    if not isinstance(peers, list) or not all(
+        isinstance(peer, str) and re.fullmatch(r"([\w.][\w.-]*@)?[\w][\w.-]*", peer)
+        for peer in peers
+    ):
+        raise ProjectError("history_peers must be a list of SSH hosts or user@host names")
+    return peers
+
+
+def exchange_history(peers: list[str]) -> bool:
+    # v0.6.0 shares export watermarks across destinations, even after failed transfers.
+    if not peers:
+        return True
+    # Importing into a fresh 0.6.0 index can mark existing local files as indexed.
+    # Build ours first. Pull first so remote export builds the peer's index too.
+    try:
+        subprocess.run(["deja", "stats"], stdout=subprocess.DEVNULL, check=True, timeout=600)
+    except (OSError, subprocess.SubprocessError) as error:
+        print(f"cannot index Déjà Vu history: {error}", file=sys.stderr)
+        return False
+    success = True
+    for peer in peers:
+        for direction in (["--pull"], []):
+            action = "pull" if direction else "push"
+            print(f"Déjà Vu {action}: {peer}", flush=True)
+            try:
+                subprocess.run(["deja", "sync", "ssh", peer, *direction, "--full"],
+                               check=True, timeout=600, stdin=subprocess.DEVNULL)
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f"history {action} failed for {peer}: {error}", file=sys.stderr)
+                success = False
+                break
+    return success
 
 
 def update_projects(profile: Profile, memory: str, *, check: bool) -> bool:
@@ -158,8 +192,6 @@ def run(args: list[str], *, refreshed: bool = False) -> int:
         )
     linked = apply(profile, check=check)
     updated = update_projects(profile, memory, check=check)
-    if not check and linked and updated:
-        save(LAST, f"{datetime.now(UTC).isoformat()} {before[:12]}")
     return int(not (clean and linked and updated))
 
 
@@ -177,13 +209,26 @@ def main(args: list[str]) -> int:
         except BlockingIOError:
             print("another dots operation is running")
             return 75
-        if args == ["sync"]:
-            save(STATE / "last-report", "incomplete; inspect dots doctor")
-        result = run(args)
-        if args == ["sync"]:
-            skipped = (STATE / "skipped").read_text().strip()
-            save(STATE / "last-report", ("failed" if result else "ok") +
-                 (f"\nskipped: {skipped}" if skipped else ""))
+        if args not in (["sync"], ["history"]) or not LOCAL.is_file():
+            return run(args)
+        peers = history_peers()
+        if args == ["history"]:
+            if not peers:
+                raise ProjectError(f"set history_peers in {LOCAL} first")
+            return int(not exchange_history(peers))
+
+        save(STATE / "last-report", "incomplete; inspect dots doctor")
+        history_ok = exchange_history(peers)
+        result = run(args) or int(not history_ok)
+        if not result:
+            save(LAST, f"{datetime.now(UTC).isoformat()} {revision(ROOT)[:12]}")
+        skipped = (STATE / "skipped").read_text().strip()
+        report = ["failed" if result else "ok"]
+        if skipped:
+            report.append(f"skipped: {skipped}")
+        if not history_ok:
+            report.append("Déjà Vu transfer failed. Retry with dots history.")
+        save(STATE / "last-report", "\n".join(report))
         return result
 
 

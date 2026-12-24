@@ -37,12 +37,14 @@ run code from that remote as your user. Review who can push there first.
 ## Daily use
 
 - `dots doctor` inspects cached refs and jj snapshots, link ownership, missing binaries, the
-  last run and OmO status. It does not fetch projects or repair anything.
+  last run and configured Déjà Vu peers. It does not fetch projects or repair anything.
 - `dots apply` works offline. Tracked shared files are overlaid by
   `platforms/<platform>/home/`, then `hosts/<host>/home/`. The `keep` list wins.
   Settings take effect in new shells and agent sessions.
-- `dots sync` fast-forwards clean dotfiles, applies links, then updates private
-  memory and projects. It never pushes. A dirty dotfiles checkout blocks the run.
+- `dots sync` exchanges history with configured peers first, then fast-forwards
+  clean dotfiles, applies links and updates private memory and projects.
+  It never pushes Git commits. Local dotfile edits block everything after history.
+  Offline peers do not block dotfiles updates. Retry history alone with `dots history`.
   Commit and push intended changes manually. A failed run keeps the prior
   success timestamp. Concurrent runs exit 75.
   In jj, leave `@` empty and undescribed on the tracked `main` history.
@@ -68,10 +70,30 @@ skipped. A remote mismatch requires manual review.
 The private memory URL should point to an approved private Git repository
 with a `main` branch and `index.md`. Codex and OmO consult the checkout at
 `~/.local/share/agent-memory`. Ask for `remember` to propose a reviewed change.
-OmO native sync is separate: check `omo sync status`, sign in if needed,
-then `omo sync enable`. Keep the recovery key in a password manager and
-compare codes on both screens before approving another device. Don't copy
-agent databases, sessions or authentication stores.
+
+### Search history across machines
+
+Install [Déjà Vu](https://github.com/vshulcz/deja-vu/tree/v0.6.0) on each
+device (tested with 0.6.0). Make `deja` available on PATH or in
+`~/.local/bin`. Verify SSH host keys and access to each other device first.
+Use SSH aliases with `BatchMode yes` and `StrictHostKeyChecking yes`.
+Add the other two trusted SSH destinations at the top level of each
+device's private `~/.config/dots/local.toml`. For example, on the MacBook:
+
+```toml
+history_peers = ["mini", "omarchy"]
+```
+
+Omit this setting to keep history local. Both `dots history` and `dots sync`
+send and receive all locally indexed session text, including work conversations
+and potentially sensitive data. Use only devices approved for that data.
+Search imported history with `deja "query"`. Imports are searchable copies,
+not resumable sessions. Keep them out of Git and shared notes.
+
+Run on each device when switching machines. Déjà Vu 0.6.0 skips imported
+records on export and shares export progress across peers. Each pair therefore
+exchanges full exports directly over SSH. Imports deduplicate repeated records.
+Large histories take longer to transfer. OmO native sync is independent and optional.
 
 ### Recovery and tests
 
