@@ -148,8 +148,11 @@ the Obsidian vault. Obsidian stays for personal notes and journalling only.
   to Docker when it gains a production runtime. Keep independent marketing
   sites on Pages. Jot is the explicit exception. Its editor stays on Pages
   and its WebSockets and MCP use a Cloudflare Worker with Durable Objects.
-- Keep Docker publishing in CI and deploy verified images by digest through
-  the Citadel Compose wrapper. Follow the repository deployment skills.
+- Centralize Docker builds, GHCR publication and cluster rollouts in
+  `citadel`. Call its commit-pinned `build-docker.yml` and `publish-docker.yml`
+  from private app repositories. Keep app-specific validation in the caller.
+  Publish only tested main images and use the Citadel Compose wrapper to
+  deploy verified image digests. Follow the repository deployment skills.
 
 ## The loop — one story = one change = one PR
 
