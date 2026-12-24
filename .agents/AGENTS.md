@@ -129,23 +129,24 @@ the Obsidian vault. Obsidian stays for personal notes and journalling only.
   React, pnpm + Vite+, Drizzle, Better Auth, shadcn/ui, Valibot — plus a
   static Astro marketing app (`apps/marketing`).
 
-## Infrastructure & deployment live in citadel
+## Infrastructure and application delivery
 
-**All Terraform, infrastructure, and deployment config for every personal repo
-lives in the `citadel` repo — never in the individual project repo.** Cloudflare
-resources (Pages projects, DNS, Workers, etc.) are managed as Terraform in
-citadel. When a task calls for Terraform or deployment changes, make them in
-citadel (its own `CRT`-tracked Linear story), not in the app repo.
-
-Consequences for app repos:
-
-- App repos should not contain `.tf` files or hand-rolled deploy workflows that
-  duplicate what citadel manages.
-- Prefer **Git-connected** Cloudflare Pages (build + deploy driven by Cloudflare,
-  configured via Terraform in citadel) over in-repo `wrangler`/upload workflows
-  and per-repo API-token secrets.
-- Keep app-repo CI (tests, lint, typecheck, build) — Git-connected Pages only
-  runs the build command, never your test suite.
+- Keep personal Terraform, Cloudflare resources, DNS, access rules, Worker
+  routes and cluster configuration in `citadel`. Track infrastructure changes
+  in their own Citadel Linear story. Keep Terraform out of app repositories.
+- Static sites and browser-only SPAs use Cloudflare Pages. Run production
+  checks on main and publish the exact tested artifacts from GitHub-hosted
+  Actions. Disable Cloudflare Git builds and previews. Never use deploy
+  hooks, manual uploads or Mac mini jobs for Pages or Workers.
+- `citadel-apps` owns its Pages and Worker deployment steps, scripts and
+  dedicated Actions credentials. Keep the private personal website and
+  journal build in `citadel`. Check the live revision and URL after publishing.
+- All other personal apps run in Docker on the Citadel cluster. Move an app
+  to Docker when it gains a production runtime. Keep independent marketing
+  sites on Pages. Jot is the explicit exception. Its editor stays on Pages
+  and its WebSockets and MCP use a Cloudflare Worker with Durable Objects.
+- Keep Docker publishing in CI and deploy verified images by digest through
+  the Citadel Compose wrapper. Follow the repository deployment skills.
 
 ## The loop — one story = one change = one PR
 
