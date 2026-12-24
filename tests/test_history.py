@@ -36,7 +36,7 @@ class HistoryTests(unittest.TestCase):
         (self.device.clone / ".aerospace.toml").write_text("local")
         self.device.cli("sync", expected=1)
         self.assertEqual(self.log.read_text().splitlines()[-2:], [
-            "sync ssh user@desktop --pull --full", "sync ssh user@desktop --full",
+            "sync ssh offline --both", "sync ssh user@desktop --both",
         ])
 
     def test_partial_failure_does_not_record_success(self):
@@ -50,6 +50,6 @@ class HistoryTests(unittest.TestCase):
         self.configure(["mini"])
         self.device.cli("history")
         self.assertEqual(self.log.read_text().splitlines(), [
-            "stats", "sync ssh mini --pull --full", "sync ssh mini --full",
+            "sync ssh mini --both",
         ])
         self.assertFalse((self.device.home / ".aerospace.toml").exists())

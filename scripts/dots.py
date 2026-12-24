@@ -94,28 +94,15 @@ def history_peers() -> list[str]:
 
 
 def exchange_history(peers: list[str]) -> bool:
-    # v0.6.0 shares export watermarks across destinations, even after failed transfers.
-    if not peers:
-        return True
-    # Importing into a fresh 0.6.0 index can mark existing local files as indexed.
-    # Build ours first. Pull first so remote export builds the peer's index too.
-    try:
-        subprocess.run(["deja", "stats"], stdout=subprocess.DEVNULL, check=True, timeout=600)
-    except (OSError, subprocess.SubprocessError) as error:
-        print(f"cannot index Déjà Vu history: {error}", file=sys.stderr)
-        return False
     success = True
     for peer in peers:
-        for direction in (["--pull"], []):
-            action = "pull" if direction else "push"
-            print(f"Déjà Vu {action}: {peer}", flush=True)
-            try:
-                subprocess.run(["deja", "sync", "ssh", peer, *direction, "--full"],
-                               check=True, timeout=600, stdin=subprocess.DEVNULL)
-            except (OSError, subprocess.SubprocessError) as error:
-                print(f"history {action} failed for {peer}: {error}", file=sys.stderr)
-                success = False
-                break
+        print(f"Déjà Vu: {peer}", flush=True)
+        try:
+            subprocess.run(["deja", "sync", "ssh", peer, "--both"], check=True,
+                           timeout=600, stdin=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError) as error:
+            print(f"history sync failed for {peer}: {error}", file=sys.stderr)
+            success = False
     return success
 
 

@@ -73,8 +73,8 @@ with a `main` branch and `index.md`. Codex and OmO consult the checkout at
 
 ### Search history across machines
 
-Install [Déjà Vu](https://github.com/vshulcz/deja-vu/tree/v0.6.0) on each
-device (tested with 0.6.0). Make `deja` available on PATH or in
+Install [Déjà Vu](https://github.com/vshulcz/deja-vu/tree/v0.26.1) on each
+device (tested with 0.26.1, requires `sync ssh --both`). Make `deja` available on PATH or in
 `~/.local/bin`. Verify SSH host keys and access to each other device first.
 Use SSH aliases with `BatchMode yes` and `StrictHostKeyChecking yes`.
 Add the other two trusted SSH destinations at the top level of each
@@ -90,10 +90,10 @@ and potentially sensitive data. Use only devices approved for that data.
 Search imported history with `deja "query"`. Imports are searchable copies,
 not resumable sessions. Keep them out of Git and shared notes.
 
-Run on each device when switching machines. Déjà Vu 0.6.0 skips imported
-records on export and shares export progress across peers. Each pair therefore
-exchanges full exports directly over SSH. Imports deduplicate repeated records.
-Large histories take longer to transfer. OmO native sync is independent and optional.
+Run on each device when switching machines. Déjà Vu exchanges changes
+directly with each peer over SSH. Imported records are excluded from exports,
+so each pair needs to connect. For a fresh copy after a reset, run
+`deja sync ssh <host> --both --full`. OmO native sync is independent and optional.
 
 ### Recovery and tests
 
